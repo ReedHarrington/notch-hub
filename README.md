@@ -15,12 +15,15 @@ The features are inspired by [boring.notch](https://github.com/TheBoredTeam/bori
 
 ## Install or update
 
-The app is built on your own Mac. In Terminal:
+The app is built on your own Mac. In Terminal, first get Apple's Command Line Tools, if you do not have them, and wait until they are installed:
 
-    xcode-select --install          # Apple's Command Line Tools, if you do not have them
-    git clone https://github.com/ReedHarrington/notch-hub.git
-    cd notch-hub
-    ./scripts/make-certificate.sh   # once on each Mac
+    xcode-select --install
+
+Then get the app and install it. The certificate is needed once on each Mac:
+
+    git clone https://github.com/ReedHarrington/notch-hub.git ~/notch-hub
+    cd ~/notch-hub
+    ./scripts/make-certificate.sh
     ./scripts/install-app.sh
 
 To update later, run `git pull` and then `./scripts/install-app.sh` in the same folder.
