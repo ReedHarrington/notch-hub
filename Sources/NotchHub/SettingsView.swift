@@ -21,10 +21,10 @@ struct SettingsView: View {
     }
 
     @Bindable var hub: Hub
-    @State private var opensAtLogin = SMAppService.mainApp.status == .enabled
-    @State private var isSure = false
+    @ViewState private var opensAtLogin = SMAppService.mainApp.status == .enabled
+    @ViewState private var isSure = false
     /// Changes every two seconds, since macOS does not say when a permission changes.
-    @State private var looks = 0
+    @ViewState private var looks = 0
 
     var body: some View {
         HStack(spacing: 14) {
@@ -242,7 +242,7 @@ private struct NotchSwitch: ToggleStyle {
 
 private struct SettingsButton: View {
     let title: String, isOn: Bool, action: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     init(_ title: String, isOn: Bool = false, action: @escaping () -> Void) { self.title = title; self.isOn = isOn; self.action = action }
 

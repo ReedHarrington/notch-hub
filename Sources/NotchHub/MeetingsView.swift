@@ -4,8 +4,8 @@ import SwiftUI
 /// The recording that is going on, or the list of earlier ones.
 struct MeetingsView: View {
     let notes: Notes
-    @State private var opened: Recording?
-    @State private var message = ""
+    @ViewState private var opened: Recording?
+    @ViewState private var message = ""
     private var recorder: Recorder { notes.recorder }
 
     var body: some View {
@@ -123,7 +123,7 @@ struct MeetingsView: View {
 
 private struct MeetingRow: View {
     let meeting: Recording, open: () -> Void, delete: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     var body: some View {
         Button(action: open) {

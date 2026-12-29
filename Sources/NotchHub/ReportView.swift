@@ -4,9 +4,9 @@ import SwiftUI
 /// The last week or month, a row for each thing and a column for each day.
 struct ReportView: View {
     let wellness: Wellness
-    @State private var count = 7
-    @State private var back = 0
-    @State private var pointed: String?
+    @ViewState private var count = 7
+    @ViewState private var back = 0
+    @ViewState private var pointed: String?
 
     private struct Row {
         let name: String, symbol: String, color: Color

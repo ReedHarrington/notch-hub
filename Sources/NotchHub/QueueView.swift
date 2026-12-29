@@ -102,10 +102,10 @@ private func rows(_ songs: [QueueSong], _ list: String) -> [Row] { songs.enumera
 private struct NextSongs: View {
     let spotify: Spotify
     private static let height: CGFloat = 30
-    @State private var place = ScrollPosition()
-    @State private var scrolled: CGFloat = 0
-    @State private var size = CGSize.zero
-    @State private var held: Held?
+    @ViewState private var place = ScrollPosition()
+    @ViewState private var scrolled: CGFloat = 0
+    @ViewState private var size = CGSize.zero
+    @ViewState private var held: Held?
     /// `y` is in the visible part, `grabbed` in the whole list.
     private struct Held: Equatable { var index: Int, grabbed: CGFloat, y: CGFloat }
 

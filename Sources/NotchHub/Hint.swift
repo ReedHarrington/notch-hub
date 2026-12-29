@@ -15,7 +15,7 @@ final class Hint {
 
 private struct Hinted: ViewModifier {
     let text: String, isHovered: Bool
-    @State private var place = CGRect.zero
+    @ViewState private var place = CGRect.zero
 
     func body(content: Content) -> some View {
         content

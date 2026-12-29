@@ -76,7 +76,7 @@ private struct Level: View {
 /// Waves a few times to say hello.
 private struct Wave: View {
     let emoji: String, isStill: Bool
-    @State private var isUp = false
+    @ViewState private var isUp = false
     var body: some View {
         Text(emoji).font(.system(size: 15))
             .rotationEffect(.degrees(isUp ? 18 : -8), anchor: .bottom)
@@ -223,7 +223,7 @@ private struct TabButton: View {
 /// Changes the tab when pointed at.
 private struct OpensTab: ViewModifier {
     let hub: Hub, tab: Tab
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     func body(content: Content) -> some View {
         content
@@ -333,7 +333,7 @@ private struct RemindersView: View {
 
 private struct ClipboardView: View {
     let hub: Hub
-    @State private var copied: UUID?
+    @ViewState private var copied: UUID?
 
     var body: some View {
         let clipboard = hub.clipboard
@@ -376,7 +376,7 @@ private struct ClipboardView: View {
 private struct CopyRow: View {
     let text: String, isCopied: Bool
     let copy: () -> Void, remove: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -436,7 +436,7 @@ private struct AgendaView: View {
 private struct ShelfView: View {
     let hub: Hub
     private var shelf: Shelf { hub.shelf }
-    @State private var isTargeted = false
+    @ViewState private var isTargeted = false
 
     var body: some View {
         if let shot = hub.shot { ShotView(shot: shot, hub: hub).id(shot.file) } else { files }
@@ -479,7 +479,7 @@ private struct ShelfView: View {
 /// The screenshot just taken, as large as fits. Drag it anywhere, or draw on it.
 private struct ShotView: View {
     let shot: Hub.Shot, hub: Hub
-    @State private var picture: NSImage?
+    @ViewState private var picture: NSImage?
 
     var body: some View {
         HStack(spacing: 14) {
@@ -507,8 +507,8 @@ private struct FileCard: View {
     let url: URL
     let shelf: Shelf
     let draw: (URL) -> Void
-    @State private var isHovered = false
-    @State private var picture: NSImage?
+    @ViewState private var isHovered = false
+    @ViewState private var picture: NSImage?
     private var isPicture: Bool { ["png", "jpg", "jpeg", "heic", "tiff"].contains(url.pathExtension.lowercased()) }
 
     var body: some View {
@@ -644,9 +644,9 @@ private struct AskView: View {
     let others: Int
     let answer: (ClaudeAsk.Answer) -> Void
     /// Off for a moment, so a click meant for the question before does not answer this one.
-    @State private var isReady = false
-    @State private var isAnswered = false
-    @State private var hasMore = false
+    @ViewState private var isReady = false
+    @ViewState private var isAnswered = false
+    @ViewState private var hasMore = false
 
     var body: some View {
         HStack(spacing: 14) {
@@ -732,7 +732,7 @@ private struct WeatherStrip: View {
 private struct SessionRow: View {
     let session: ClaudeSession, chat: ClaudeChat?
     let open: () -> Void, dismiss: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     private var look: (symbol: String, color: Color, text: String) {
         switch session.state {
@@ -864,7 +864,7 @@ private struct SongRow: View {
 /// Where the song plays. A click shows where else it could.
 private struct DeviceButton: View {
     let device: PlayingOn, canChange: Bool, action: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     var body: some View {
         Button(action: action) {
@@ -911,7 +911,7 @@ private struct DeviceList: View {
 
 private struct DeviceLine: View {
     let device: PlayingOn.Choice, isOn: Bool, action: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     var body: some View {
         let shown = if case .other(let other) = device.place { other } else { PlayingOn(name: "This Mac", symbol: "laptopcomputer") }
@@ -958,7 +958,7 @@ private struct Bar: View {
 private struct SeekBar: View {
     let position: TimeInterval, duration: TimeInterval
     let jump: (TimeInterval) -> Void
-    @State private var dragged: Double?
+    @ViewState private var dragged: Double?
 
     var body: some View {
         GeometryReader { area in
@@ -979,7 +979,7 @@ private struct SeekBar: View {
 
 struct IconButton: View {
     let symbol: String, label: String, size: CGFloat, isOn: Bool, action: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     init(_ symbol: String, _ label: String, size: CGFloat = 14, isOn: Bool = true, action: @escaping () -> Void) {
         self.symbol = symbol; self.label = label; self.size = size; self.isOn = isOn; self.action = action
@@ -1001,7 +1001,7 @@ struct IconButton: View {
 
 private struct PillButton: View {
     let title: String, color: Color, isSmall: Bool, action: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     init(_ title: String, color: Color, isSmall: Bool = false, action: @escaping () -> Void) {
         self.title = title; self.color = color; self.isSmall = isSmall; self.action = action

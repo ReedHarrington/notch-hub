@@ -22,7 +22,7 @@ struct Pet: View {
 struct PetButton: View {
     let hub: Hub
     @Environment(\.accessibilityReduceMotion) private var isStill
-    @State private var pets = 0
+    @ViewState private var pets = 0
 
     var body: some View {
         Button { pets += 1 } label: {

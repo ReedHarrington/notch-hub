@@ -29,10 +29,10 @@ struct NotesHistoryView: View {
     }
     let notes: Notes
     let back: () -> Void
-    @State private var history: NoteHistory?
-    @State private var isLoaded = false
-    @State private var opened: SentNote?
-    @State private var message = ""
+    @ViewState private var history: NoteHistory?
+    @ViewState private var isLoaded = false
+    @ViewState private var opened: SentNote?
+    @ViewState private var message = ""
 
     private var page: Page { notes.historyPage }
 
@@ -148,7 +148,7 @@ struct SideButton: View {
     var symbol: String?
     var count = 0
     let isOn: Bool, action: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     var body: some View {
         Button(action: action) {
@@ -171,7 +171,7 @@ struct SideButton: View {
 
 private struct SentRow: View {
     let note: SentNote, open: () -> Void, delete: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     var body: some View {
         Button(action: open) {
@@ -195,14 +195,14 @@ private struct SentRow: View {
 /// One sent note. Its words can be changed; the drawing stays as it was sent.
 struct NoteDetail: View {
     let note: SentNote, back: () -> Void, save: (String) -> Void, delete: () -> Void
-    @State private var text: String
-    @State private var saved: String
-    @State private var isDeleted = false
-    @State private var picture: NSImage?
+    @ViewState private var text: String
+    @ViewState private var saved: String
+    @ViewState private var isDeleted = false
+    @ViewState private var picture: NSImage?
 
     init(note: SentNote, back: @escaping () -> Void, save: @escaping (String) -> Void, delete: @escaping () -> Void) {
         self.note = note; self.back = back; self.save = save; self.delete = delete
-        _text = State(initialValue: note.text); _saved = State(initialValue: note.text)
+        _text = ViewState(initialValue: note.text); _saved = ViewState(initialValue: note.text)
     }
 
     /// An empty note without a drawing is for the trash button.
@@ -243,7 +243,7 @@ struct NoteDetail: View {
 
 private struct LineRow: View {
     let line: ListLine, toggle: () -> Void, delete: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 7) {
@@ -263,7 +263,7 @@ private struct LineRow: View {
 /// Asks once more in place. Moving the pointer away takes the question back.
 struct DeleteButton: View {
     let isShown: Bool, action: () -> Void
-    @State private var isAsking = false
+    @ViewState private var isAsking = false
 
     var body: some View {
         Button { if isAsking { isAsking = false; action() } else { isAsking = true } } label: {

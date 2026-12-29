@@ -138,7 +138,7 @@ struct LaunchView: View {
 
 private struct LaunchTile: View {
     let item: LaunchItem, open: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     var body: some View {
         Button(action: open) {

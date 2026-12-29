@@ -166,7 +166,7 @@ struct WellnessView: View {
 /// Something new for the journal. It takes the keyboard as soon as it shows, so there is nothing to click first.
 private struct JournalNote: View {
     let wellness: Wellness
-    @State private var logged: String?
+    @ViewState private var logged: String?
 
     private func log() {
         Task {
@@ -207,7 +207,7 @@ private struct JournalNote: View {
 /// Grows when pointed at, and hops when picked.
 private struct Lively: ViewModifier {
     let isPicked: Bool
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
     @Environment(\.accessibilityReduceMotion) private var isStill
     func body(content: Content) -> some View {
         content.scaleEffect(isStill ? 1 : isPicked ? 1.12 : isHovered ? 1.25 : 1)
@@ -289,7 +289,7 @@ private struct JournalBox: View {
 /// One entry, with a way to delete it while it is pointed at.
 private struct EntryRow: View {
     let entry: Journal.Entry, delete: () -> Void
-    @State private var isHovered = false
+    @ViewState private var isHovered = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 6) {
@@ -308,7 +308,7 @@ private struct EntryRow: View {
 /// The journal by day. It is only kept on this Mac.
 private struct JournalView: View {
     let wellness: Wellness
-    @State private var isEditing = false
+    @ViewState private var isEditing = false
     private var day: String { wellness.picked ?? wellness.kept.first ?? DayLog.key(.now) }
 
     var body: some View {

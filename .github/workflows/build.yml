@@ -1,0 +1,23 @@
+name: Build
+on: { push: { branches: [main, "fix/**"] }, pull_request: {}, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-26, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: What is here
+        run: sw_vers; ls -d /Applications/Xcode*.app; ls /Library/Developer/CommandLineTools/SDKs || true
+      - name: Use the newest Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_[0-9]*.app | sort -V | tail -1)
+          echo "DEVELOPER_DIR=$newest/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Build and check
+        run: |
+          swift --version; xcrun --show-sdk-version
+          swift run Checks
+          ./scripts/build-app.sh

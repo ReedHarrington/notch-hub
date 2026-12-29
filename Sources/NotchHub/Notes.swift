@@ -194,7 +194,7 @@ final class Notes {
 
 struct NotesView: View {
     @Bindable var notes: Notes
-    @State private var isDrawing = false
+    @ViewState private var isDrawing = false
 
     var body: some View {
         if notes.showsHistory { NotesHistoryView(notes: notes) { notes.showsHistory = false } } else { page }
