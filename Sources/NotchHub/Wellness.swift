@@ -168,7 +168,7 @@ final class Wellness {
     var problem: String? { fault ?? (isNewNetwork ? "New Wi-Fi. Send the shortcut once for this place." : nil) }
     @ObservationIgnored private var places: HealthPlaces { get { HealthPlaces(UserDefaults.standard.stringArray(forKey: "healthNetworks") ?? []) } set { UserDefaults.standard.set(newValue.known, forKey: "healthNetworks") } }
     /// A new network is told beside the notch only once.
-    @ObservationIgnored private var toldNetworks: [String] { get { UserDefaults.standard.stringArray(forKey: "healthNetworksTold") ?? [] } set { UserDefaults.standard.set(newValue.suffix(20), forKey: "healthNetworksTold") } }
+    @ObservationIgnored private var toldNetworks: [String] { get { UserDefaults.standard.stringArray(forKey: "healthNetworksTold") ?? [] } set { UserDefaults.standard.set(Array(newValue.suffix(20)), forKey: "healthNetworksTold") } }
     @ObservationIgnored var onNewNetwork: () -> Void = {}
 
     /// Looks at which network this Mac is on.
