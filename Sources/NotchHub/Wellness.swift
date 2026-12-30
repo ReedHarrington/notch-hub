@@ -150,6 +150,7 @@ final class Wellness {
         timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
+                self.lookAtNetwork()
                 let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
                 let isNudge = self.nudgeClock.isTime(idle: idle, every: self.nudgeEvery)
                 if self.clock.isTime(at: .now, idle: idle), self.remindsToStand { onTime() } else if isNudge { self.nudge(onNudge) }
@@ -161,7 +162,25 @@ final class Wellness {
     // MARK: Apple Health, from the iPhone
 
     private(set) var isMakingShortcut = false
-    private(set) var problem: String?
+    private var fault: String?
+    /// This Mac is on a network the shortcut on the iPhone does not know, so nothing can arrive.
+    private(set) var isNewNetwork = false
+    var problem: String? { fault ?? (isNewNetwork ? "New Wi-Fi. Send the shortcut once for this place." : nil) }
+    @ObservationIgnored private var places: HealthPlaces { get { HealthPlaces(UserDefaults.standard.stringArray(forKey: "healthNetworks") ?? []) } set { UserDefaults.standard.set(newValue.known, forKey: "healthNetworks") } }
+    /// A new network is told beside the notch only once.
+    @ObservationIgnored private var toldNetworks: [String] { get { UserDefaults.standard.stringArray(forKey: "healthNetworksTold") ?? [] } set { UserDefaults.standard.set(newValue.suffix(20), forKey: "healthNetworksTold") } }
+    @ObservationIgnored var onNewNetwork: () -> Void = {}
+
+    /// Looks at which network this Mac is on.
+    func lookAtNetwork() {
+        // Without a network there is nothing to say.
+        guard isConnected, inbox != nil, let network = HealthInbox.network else { return }
+        let isNew = places.isNew(network, quiet: reading?.date.map { Date.now.timeIntervalSince($0) })
+        if isNew != isNewNetwork { isNewNetwork = isNew }
+        guard isNew, !toldNetworks.contains(network) else { return }
+        toldNetworks += [network]
+        onNewNetwork()
+    }
     /// The name in the shortcut. Under another name the iPhone does not find this Mac.
     @ObservationIgnored private var sentHost: String? { get { UserDefaults.standard.string(forKey: "healthHost") } set { UserDefaults.standard.set(newValue, forKey: "healthHost") } }
 
@@ -171,30 +190,32 @@ final class Wellness {
             guard let self else { return }
             let isNews = new.phoneAt != reading?.phoneAt
             reading = new
-            problem = nil
+            fault = nil
+            if let network = HealthInbox.network { places.heard(on: network); isNewNetwork = false }
             if isNews, let level = new.phone, level <= 20 { onLowPhone(level) }
         }
         inbox.onPart = { [weak self] in self?.keep($0) }
-        inbox.onProblem = { [weak self] in self?.problem = $0 }
+        inbox.onProblem = { [weak self] in self?.fault = $0 }
         inbox.start()
-        if let sentHost, sentHost != HealthInbox.host { problem = "Your Mac has a new name. Send the shortcut again." }
+        if let sentHost, sentHost != HealthInbox.host { fault = "Your Mac has a new name. Send the shortcut again." }
+        lookAtNetwork()
     }
 
-    func disconnect() { isConnected = false; problem = nil; inbox?.stop() }
+    func disconnect() { isConnected = false; fault = nil; isNewNetwork = false; inbox?.stop() }
 
     /// Makes the shortcut that sends the numbers to this Mac, and opens AirDrop to bring it to the iPhone.
     func connect() {
         guard !isMakingShortcut, let inbox else { return }
-        guard let host = HealthInbox.host else { problem = "Your Mac has no name on the network."; return }
-        guard let network = HealthInbox.network else { problem = "Connect your Mac to your Wi-Fi first."; return }
+        guard let host = HealthInbox.host else { fault = "Your Mac has no name on the network."; return }
+        guard let network = HealthInbox.network else { fault = "Connect your Mac to your Wi-Fi first."; return }
         isMakingShortcut = true
         isConnected = true
         Task {
             defer { isMakingShortcut = false }
             do {
-                let file = try await inbox.makeShortcut(for: host, on: network)
+                let file = try await inbox.makeShortcut(for: host, on: places.all(with: network))
                 sentHost = host
-                problem = nil
+                fault = nil
                 startListening()
                 if let service = NSSharingService(named: .sendViaAirDrop), service.canPerform(withItems: [file]) {
                     NSApp.activate()
@@ -202,10 +223,13 @@ final class Wellness {
                 } else { NSWorkspace.shared.activateFileViewerSelecting([file]) }
             } catch {
                 NSLog("Cannot make the shortcut: \(error)")
-                problem = "The shortcut could not be made. Are you online?"
+                fault = "The shortcut could not be made. Are you online?"
             }
         }
     }
+
+    /// For the preview pictures: on a Wi-Fi the iPhone does not know.
+    func pretendNewNetwork() { isNewNetwork = true }
 
     /// For the preview pictures: a made-up month.
     func pretendMonth() {

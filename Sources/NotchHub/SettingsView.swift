@@ -133,7 +133,7 @@ struct SettingsView: View {
         toggle("Numbers from my iPhone", hub.wellness.problem ?? (hub.wellness.isConnected ? "Over your Wi-Fi, without iCloud" : "Makes a shortcut and opens AirDrop"),
                Binding { hub.wellness.isConnected } set: { $0 ? hub.wellness.connect() : hub.wellness.disconnect() }, isWarning: hub.wellness.problem != nil)
         if hub.wellness.isConnected {
-            row("Shortcut", "Send it again after a new router or Wi-Fi") {
+            row("Shortcut", "One send for each new Wi-Fi. It remembers the others.") {
                 SettingsButton(hub.wellness.isMakingShortcut ? "Making it…" : "Send to iPhone") { hub.wellness.connect() }.disabled(hub.wellness.isMakingShortcut)
             }
         }

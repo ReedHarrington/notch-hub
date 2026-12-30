@@ -145,13 +145,13 @@ final class HealthInbox {
     // MARK: The shortcut
 
     /// Makes the shortcut for this Mac and has Apple's own tool sign it, since an iPhone only takes signed ones.
-    func makeShortcut(for host: String, on network: String) async throws -> URL {
+    func makeShortcut(for host: String, on networks: [String]) async throws -> URL {
         guard let source = Bundle.main.url(forResource: "Notch Health", withExtension: "plist"),
-              let words = HealthPost.shortcut(from: try String(contentsOf: source, encoding: .utf8), host: host, network: network, key: try key()) else { throw CocoaError(.fileReadCorruptFile) }
+              let words = HealthPost.shortcut(from: try Data(contentsOf: source), host: host, networks: networks, key: try key()) else { throw CocoaError(.fileReadCorruptFile) }
         let place = FileManager.default.temporaryDirectory.appending(path: "notch-health-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let plain = place.appending(path: "plain.shortcut"), signed = place.appending(path: "Notch Health.shortcut")
-        try Data(words.utf8).write(to: plain)
+        try words.write(to: plain)
         // The key is in it, so it does not stay longer than AirDrop needs.
         Task { try? await Task.sleep(for: .seconds(900)); try? FileManager.default.removeItem(at: place) }
         let status = try await Task.detached {
