@@ -108,6 +108,7 @@ enum Preview {
             ("nudge-beside", { $0.notice = Notice(symbol: "", text: CheckIn.Step.mood.question, step: .mood) }),
             ("nudge-journal", { $0.notice = Notice(symbol: "", text: CheckIn.Step.journal.question, step: .journal) }),
             ("airpods-beside", { $0.notice = Notice(symbol: "airpodspro", isGood: true, text: "85%") }),
+            ("wifi-beside", { $0.notice = Notice(symbol: "iphone.gen3", text: "New Wi-Fi", isHealth: true) }),
             ("stand-beside", { $0.notice = Notice(symbol: "figure.stand", text: "Stand") }),
             ("shot-new", { $0.isOpen = true; $0.tab = .shelf; $0.shot = Hub.Shot(file: URL(fileURLWithPath: "\(folder)/open-song.png"), isCopied: true) }),
             ("shelf-shots", { $0.isOpen = true; $0.tab = .shelf; $0.shelf.addShot(URL(fileURLWithPath: "\(folder)/open-song.png")); $0.shelf.addShot(URL(fileURLWithPath: "\(folder)/claude-list.png")) }),

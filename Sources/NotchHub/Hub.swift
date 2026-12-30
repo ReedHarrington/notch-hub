@@ -12,6 +12,8 @@ struct Notice: Equatable {
     var isQuiet = false
     /// Asks about this part of the check-in. Pointing at it opens the You tab.
     var step: CheckIn.Step?
+    /// About the numbers of the iPhone. Pointing at it opens the You tab too.
+    var isHealth = false
 }
 
 enum Tab: CaseIterable { case home, shelf, clipboard, notes, claude, you, launch, battery, settings }
@@ -176,7 +178,7 @@ final class Hub {
     }
     var rightWing: CGFloat {
         if isOpen { return 0 }
-        if let notice, !notice.isQuiet { return notice.step == nil ? NotchLayout.textWing : NotchLayout.nudgeWing }
+        if let notice, !notice.isQuiet { return notice.step == nil && !notice.isHealth ? NotchLayout.textWing : NotchLayout.nudgeWing }
         return isClaudeWaiting ? NotchLayout.iconWing : 0
     }
 

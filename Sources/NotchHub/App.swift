@@ -162,6 +162,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let hub = self?.hub, hub.showsHeadphones, let percent = found.percent else { return }
             hub.show(Notice(symbol: found.symbol, isGood: percent > 20, text: "\(percent)%"), for: 4)
         }
+        hub.wellness.onNewNetwork = { [weak self] in
+            guard let hub = self?.hub, !hub.notes.recorder.isOn else { return }
+            hub.show(Notice(symbol: "iphone.gen3", text: "New Wi-Fi", isHealth: true), for: 15)
+        }
         hub.wellness.startListening()
         hub.wellness.watch(onTime: { [weak self] in
             guard let hub = self?.hub, !hub.notes.recorder.isOn else { return }
@@ -308,7 +312,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             isWaitingToOpen = false
             guard isPointedAt, !waitsToLeave, let notch = layout?.notch else { return }
             let x = NSEvent.mouseLocation.x
-            if hub.notice?.step != nil { hub.wellness.page = .today; hub.tab = .you }
+            if hub.notice?.step != nil || hub.notice?.isHealth == true { hub.wellness.page = .today; hub.tab = .you }
             else if x < notch.minX, hub.notice == nil, hub.notes.recorder.isOn { hub.showMeetings() }
             else if (x < notch.minX && hub.isAboutClaude(left: true)) || (x > notch.maxX && hub.isAboutClaude(left: false)) { hub.tab = .claude }
             open()

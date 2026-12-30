@@ -220,8 +220,9 @@ network. It sends today's move calories, exercise minutes, stand hours, steps an
 with the values of the last weeks and their days, and the app keeps a number for each day, so the first time already fills the report. Today's steps also stand on Home; click them for the rest. A kind without any data at all, such as stand hours
 without a Watch, makes the iPhone say so, but the others have arrived by then. To keep them fresh, make an
 automation in Shortcuts on the iPhone: when an app you use often is opened, run Notch Health, Run Immediately. On other
-networks the shortcut does nothing: it first compares the start of the iPhone's address with that of the Mac when the shortcut was made.
-So after a change of router, send it again from Settings > Health. At home with the Mac asleep, the iPhone says it could not connect. A locked iPhone does not share Health data.
+networks the shortcut does nothing: it first compares the start of the iPhone's address with the networks it was made for.
+When this Mac is on a new Wi-Fi, a sign beside the notch says so once, and the You tab shows Send again. The new shortcut works there and on
+the last networks it worked on, up to five, so each place needs it only once. Replace the old one on the iPhone. At home with the Mac asleep, the iPhone says it could not connect. A locked iPhone does not share Health data.
 Goals are not sent, so set them in Settings > Health.
 The iPhone's battery comes along, even while it is locked. At 20% or less it shows beside the notch.
 

@@ -165,8 +165,32 @@ check("health in pieces waits", post(sentHealth, length: 500) == .partial && Hea
 check("health that is too long or not health", post("", length: 1 << 20) == .refused(413) && post("", length: -1) == .refused(411) && post("hello") == .refused(400) && post(#"{"kind":"hello","now":"","days":"","values":""}"#) == .refused(400) && post(sentHealth, path: "/other") == .refused(404))
 check("endless health head", HealthPost(Data(repeating: 65, count: 9000), key: "secret") == .refused(431))
 check("a new key each time", HealthPost.newKey().count == 64 && HealthPost.newKey() != HealthPost.newKey())
-let pattern = "NOTCH_NETWORK http://NOTCH_HOST:8733 NOTCH_KEY"
-check("shortcut for this Mac", HealthPost.shortcut(from: pattern, host: "My-Mac.local", network: "10.0.1.", key: "k") == "10.0.1. http://My-Mac.local:8733 k" && HealthPost.shortcut(from: pattern, host: "<a>", network: "10.0.1.", key: "k") == nil && HealthPost.shortcut(from: pattern, host: "a", network: "", key: "k") == nil && HealthPost.shortcut(from: "NOTCH_HOST NOTCH_KEY", host: "a", network: "10.", key: "k") == nil)
+let pattern = try! Data(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/Notch Health.plist"))
+func steps(_ data: Data?) -> [[String: Any]] {
+    let all = data.flatMap { try? PropertyListSerialization.propertyList(from: $0, format: nil) } as? [String: Any]
+    return (all?["WFWorkflowActions"] as? [[String: Any]] ?? []).compactMap { $0["WFWorkflowActionParameters"] as? [String: Any] }
+}
+let oneNetwork = HealthPost.shortcut(from: pattern, host: "My-Mac.local", networks: ["10.0.1."], key: "k123"), twoNetworks = HealthPost.shortcut(from: pattern, host: "My-Mac.local", networks: ["10.0.1.", "192.168.86."], key: "k123")
+let filled = String(decoding: twoNetworks ?? Data(), as: UTF8.self)
+func names(_ steps: [[String: Any]]) -> [String] { steps.compactMap { $0["UUID"] as? String } }
+check("shortcut for this Mac", steps(oneNetwork).count == steps(pattern).count && names(steps(oneNetwork)) == names(steps(pattern)) && steps(oneNetwork).contains { $0["WFURL"] as? String == "http://My-Mac.local:8733/health" })
+check("shortcut for two networks", steps(twoNetworks).count == steps(pattern).count * 2 - 1 && Set(names(steps(twoNetworks))).count == names(steps(twoNetworks)).count && !filled.contains("NOTCH_")
+    && filled.contains("<string>10.0.1.</string>") && filled.contains("<string>192.168.86.</string>") && steps(twoNetworks).filter { $0["WFControlFlowMode"] as? Int == 0 }.count == 2)
+// Every result a step uses has to come from a step before it.
+var made: Set<String> = [], isWhole = true
+for step in steps(twoNetworks) {
+    var rest = step; rest["UUID"] = nil
+    let words = (try? PropertyListSerialization.data(fromPropertyList: rest, format: .xml, options: 0)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+    for use in words.matches(of: #/<key>OutputUUID</key>\s*<string>([^<]+)</string>/#) where !made.contains(String(use.1)) { isWhole = false }
+    if let name = step["UUID"] as? String { made.insert(name) }
+}
+check("shortcut copies use their own steps", isWhole && made.count > 20)
+check("no shortcut without a good address", HealthPost.shortcut(from: pattern, host: "<a>", networks: ["10.0.1."], key: "k") == nil && HealthPost.shortcut(from: pattern, host: "a", networks: [], key: "k") == nil
+    && HealthPost.shortcut(from: pattern, host: "a", networks: ["10.", "x"], key: "k") == nil && HealthPost.shortcut(from: Data("NOTCH_HOST".utf8), host: "a", networks: ["10."], key: "k") == nil)
+var places = HealthPlaces([])
+let isQuietNew = places.isNew("10.0.1.", quiet: 3 * 86_400) && !places.isNew("10.0.1.", quiet: 3600) && !places.isNew("10.0.1.", quiet: nil)
+places.heard(on: "192.168.86."); places.heard(on: "10.0.1.")
+check("networks are remembered", isQuietNew && !places.isNew("192.168.86.", quiet: 9e9) && places.isNew("192.168.1.", quiet: 0) && places.all(with: "192.168.1.") == ["192.168.1.", "10.0.1.", "192.168.86."] && places.known.count == 2)
 check("same network", HealthPost.network(address: "192.168.86.32", mask: "255.255.255.0") == "192.168.86." && HealthPost.network(address: "10.1.7.9", mask: "255.255.252.0") == "10.1." && HealthPost.network(address: "169.254.1.1", mask: "255.255.0.0") == nil && HealthPost.network(address: "fe80::1", mask: "") == nil)
 let logged = Journal.page(Journal.page(nil, adding: " Good day \n", at: "9:12 AM"), adding: "Two\nlines", at: "22:40")
 check("journal page", logged == "• 9:12 AM\nGood day\n\n• 22:40\nTwo\nlines")
